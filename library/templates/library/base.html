@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{% block title %}Digital Book Haven{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+<style>
+:root{--bg:#07071a;--bg2:#0f0f2a;--card:#13132d;--card2:#1a1a3a;
+  --accent:#e94560;--blue:#4f46e5;--cyan:#0891b2;--gold:#f59e0b;--green:#10b981;
+  --text:#f0f0ff;--muted:#7070a0;--border:#252545;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+
+/* ── NAVBAR ── */
+nav{background:rgba(7,7,26,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500;}
+.nav-inner{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:66px;}
+.logo{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:10px;color:var(--text);}
+.logo-icon{background:linear-gradient(135deg,var(--accent),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:1.6rem;}
+.logo strong{color:var(--accent);}
+.nav-links{list-style:none;display:flex;gap:2px;align-items:center;}
+.nav-links a{color:var(--muted);padding:8px 13px;border-radius:8px;font-size:.88rem;transition:.2s;display:flex;align-items:center;gap:6px;font-weight:500;}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.06);}
+.nav-links a.active{color:var(--text);}
+.nav-pill{background:var(--accent)!important;color:#fff!important;border-radius:20px!important;padding:8px 18px!important;}
+.nav-pill:hover{background:#c83351!important;transform:translateY(-1px);box-shadow:0 4px 14px rgba(233,69,96,.35)!important;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border-radius:30px;font-size:.92rem;cursor:pointer;border:none;transition:.25s;font-family:inherit;font-weight:600;}
+.btn-red{background:var(--accent);color:#fff;}
+.btn-red:hover{background:#c83351;transform:translateY(-2px);box-shadow:0 6px 20px rgba(233,69,96,.4);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-blue:hover{background:#3730a3;transform:translateY(-2px);box-shadow:0 6px 20px rgba(79,70,229,.4);}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent);}
+.btn-outline:hover{background:var(--accent);color:#fff;}
+.btn-sm{padding:7px 16px;font-size:.82rem;}
+.btn-xs{padding:5px 12px;font-size:.78rem;}
+
+/* ── BOOK CARD ── */
+.book-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.3s;position:relative;display:flex;flex-direction:column;}
+.book-card:hover{border-color:var(--blue);transform:translateY(-6px);box-shadow:0 16px 40px rgba(79,70,229,.2);}
+.book-cover{height:235px;display:flex;align-items:center;justify-content:center;font-size:4rem;
+  background:linear-gradient(135deg,#1a1a3a,#0a0a1a);overflow:hidden;position:relative;flex-shrink:0;}
+.book-cover img{width:100%;height:100%;object-fit:cover;transition:.3s;}
+.book-card:hover .book-cover img{transform:scale(1.04);}
+.book-info{padding:16px;flex:1;display:flex;flex-direction:column;}
+.bk-title{font-size:.93rem;font-weight:700;margin-bottom:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.bk-author{color:var(--muted);font-size:.8rem;margin-bottom:10px;}
+.price-row{display:flex;align-items:center;gap:8px;margin-top:auto;margin-bottom:8px;}
+.price-new{color:var(--accent);font-weight:800;font-size:1rem;}
+.price-old{color:var(--muted);text-decoration:line-through;font-size:.78rem;}
+.disc-tag{position:absolute;top:10px;right:10px;background:var(--accent);color:#fff;padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:800;z-index:2;}
+.flag-row{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:3px;z-index:2;}
+.flag{padding:3px 8px;border-radius:20px;font-size:.68rem;font-weight:700;backdrop-filter:blur(6px);}
+.flag-ft{background:rgba(79,70,229,.85);color:#c7d2fe;}
+.flag-bs{background:rgba(245,158,11,.85);color:#1a1a00;}
+.flag-nw{background:rgba(16,185,129,.85);color:#d1fae5;}
+.avail-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:600;}
+.av-yes{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.25);}
+.av-no{background:rgba(233,69,96,.15);color:#f87171;border:1px solid rgba(233,69,96,.25);}
+.stars{color:var(--gold);font-size:.78rem;letter-spacing:1px;}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;margin-bottom:6px;color:var(--muted);font-size:.85rem;font-weight:500;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:12px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:.92rem;font-family:inherit;transition:.2s;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,70,229,.12);}
+.err{color:#f87171;font-size:.78rem;margin-top:4px;}
+
+/* ── SECTION ── */
+.section-wrap{max-width:1320px;margin:0 auto;padding:70px 24px;}
+.section-head{margin-bottom:35px;}
+.section-head h2{font-size:1.75rem;font-weight:800;margin-bottom:6px;}
+.section-head p{color:var(--muted);font-size:.9rem;}
+.section-head .line{width:50px;height:3px;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:2px;margin-top:10px;}
+.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:20px;}
+
+/* ── FOOTER ── */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:60px 24px 28px;margin-top:80px;}
+.foot-inner{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:50px;}
+.foot-brand .logo{margin-bottom:14px;}
+.foot-brand p{color:var(--muted);font-size:.85rem;line-height:1.75;}
+.foot-social{display:flex;gap:12px;margin-top:16px;}
+.foot-social a{width:36px;height:36px;background:var(--card2);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.2s;}
+.foot-social a:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+.foot-col h4{font-size:.9rem;font-weight:700;margin-bottom:18px;color:var(--text);}
+.foot-col ul{list-style:none;}
+.foot-col ul li{margin-bottom:10px;}
+.foot-col a{color:var(--muted);font-size:.85rem;transition:.2s;}
+.foot-col a:hover{color:var(--accent);}
+.copyright{text-align:center;margin-top:50px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem;}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;right:28px;padding:14px 22px;border-radius:12px;font-size:.88rem;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#34d399;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);z-index:9999;opacity:0;transform:translateY(12px);transition:.3s;pointer-events:none;max-width:320px;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.err{background:rgba(233,69,96,.12);border-color:rgba(233,69,96,.3);color:#f87171;}
+
+/* ── DJANGO MESSAGES ── */
+.msgs{position:fixed;top:76px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;max-width:320px;}
+.msg{padding:12px 18px;border-radius:10px;font-size:.86rem;box-shadow:0 4px 16px rgba(0,0,0,.4);animation:sIn .3s ease;}
+.msg.success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#34d399;}
+.msg.error{background:rgba(233,69,96,.12);border:1px solid rgba(233,69,96,.3);color:#f87171;}
+@keyframes sIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:768px){.nav-links{display:none;}.foot-inner{grid-template-columns:1fr 1fr;}.books-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));}}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="{% url 'home' %}" class="logo"><i class="fas fa-book-open logo-icon"></i> Digital Book <strong>Haven</strong></a>
+    <ul class="nav-links">
+      <li><a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="{% url 'catalog' %}"><i class="fas fa-th-large"></i> Catalog</a></li>
+      <li><a href="{% url 'catalog' %}?badge=featured"><i class="fas fa-star"></i> Featured</a></li>
+      <li><a href="{% url 'catalog' %}?badge=discount"><i class="fas fa-tag"></i> Deals</a></li>
+      <li><a href="{% url 'catalog' %}?badge=new"><i class="fas fa-certificate"></i> New</a></li>
+      {% if user.is_authenticated %}
+        <li><a href="{% url 'my_books' %}"><i class="fas fa-bookmark"></i> My Books</a></li>
+        <li><a href="{% url 'profile' %}"><i class="fas fa-user-circle"></i> {{ user.username }}</a></li>
+        <li><a href="{% url 'logout' %}" class="nav-pill"><i class="fas fa-sign-out-alt"></i> Sign Out</a></li>
+      {% else %}
+        <li><a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Sign In</a></li>
+        <li><a href="{% url 'register' %}" class="nav-pill"><i class="fas fa-user-plus"></i> Register</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+{% if messages %}<div class="msgs">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a href="{% url 'home' %}" class="logo"><i class="fas fa-book-open logo-icon"></i> Digital Book <strong>Haven</strong></a>
+      <p>Your ultimate destination for digital books. Explore thousands of titles and expand your knowledge anytime, anywhere.</p>
+      <div class="foot-social">
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'catalog' %}">Catalog</a></li>
+        <li><a href="{% url 'catalog' %}?badge=featured">Featured</a></li>
+        <li><a href="{% url 'catalog' %}?badge=new">New Arrivals</a></li>
+        <li><a href="{% url 'catalog' %}?badge=discount">Deals & Discounts</a></li>
+        <li><a href="{% url 'catalog' %}?badge=bestseller">Bestsellers</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Account</h4>
+      <ul>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'my_books' %}">My Borrowed Books</a></li>
+          <li><a href="{% url 'profile' %}">My Profile</a></li>
+          <li><a href="{% url 'logout' %}">Sign Out</a></li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Sign In</a></li>
+          <li><a href="{% url 'register' %}">Create Account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="mailto:support@bookhaven.com">support@bookhaven.com</a></li>
+        <li><a href="tel:+15551234567">+1 (555) 123-4567</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="copyright">© 2026 Digital Book Haven. All rights reserved. Built with ❤️ for book lovers.</div>
+</footer>
+
+<div id="toast"></div>
+<script>
+function showToast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.className='show'+(err?' err':'');setTimeout(()=>t.className='',3500);}
+setTimeout(()=>document.querySelectorAll('.msg').forEach(m=>m.style.opacity='0'),4500);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

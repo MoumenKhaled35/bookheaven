@@ -1,0 +1,89 @@
+{% extends 'library/base.html' %}
+{% block title %}Catalog — Digital Book Haven{% endblock %}
+{% block extra_css %}
+<style>
+.cat-header{background:linear-gradient(135deg,var(--bg2),#0a0a20);padding:50px 24px;border-bottom:1px solid var(--border);}
+.cat-header-inner{max-width:1320px;margin:0 auto;}
+.cat-header h1{font-size:2rem;font-weight:800;margin-bottom:20px;}
+.search-row{display:flex;gap:10px;max-width:650px;}
+.search-row input{flex:1;padding:13px 18px;background:var(--card);border:1.5px solid var(--border);border-radius:30px;color:var(--text);font-size:.92rem;font-family:inherit;}
+.search-row input:focus{outline:none;border-color:var(--blue);}
+.filter-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+.filter-row select{padding:9px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:20px;color:var(--text);font-size:.85rem;cursor:pointer;}
+.filter-row select:focus{outline:none;border-color:var(--blue);}
+.badge-filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;}
+.bf{padding:7px 16px;border-radius:20px;font-size:.8rem;font-weight:600;border:1.5px solid var(--border);color:var(--muted);cursor:pointer;transition:.2s;background:transparent;}
+.bf:hover,.bf.active{color:#fff;}
+.bf-all.active,.bf-all:hover{background:var(--blue);border-color:var(--blue);}
+.bf-ft.active,.bf-ft:hover{background:var(--blue);border-color:var(--blue);}
+.bf-bs.active,.bf-bs:hover{background:var(--gold);border-color:var(--gold);color:#000;}
+.bf-nw.active,.bf-nw:hover{background:var(--green);border-color:var(--green);}
+.bf-dc.active,.bf-dc:hover{background:var(--accent);border-color:var(--accent);}
+.catalog-body{max-width:1320px;margin:0 auto;padding:40px 24px;}
+.result-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px;}
+.result-bar p{color:var(--muted);font-size:.88rem;}
+.no-res{text-align:center;padding:80px 20px;color:var(--muted);}
+.no-res i{font-size:3.5rem;display:block;margin-bottom:20px;opacity:.4;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="cat-header">
+  <div class="cat-header-inner">
+    <h1><i class="fas fa-book-open" style="color:var(--accent)"></i> Book Catalog</h1>
+    <form method="get" id="filterForm">
+      <input type="hidden" name="badge" value="{{ badge }}">
+      <div class="search-row">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by title, author or publisher...">
+        <button type="submit" class="btn btn-red btn-sm"><i class="fas fa-search"></i> Search</button>
+      </div>
+      <div class="filter-row">
+        <select name="category" onchange="document.getElementById('filterForm').submit()">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="availability" onchange="document.getElementById('filterForm').submit()">
+          <option value="">All Books</option>
+          <option value="available" {% if availability == 'available' %}selected{% endif %}>Available Only</option>
+        </select>
+        <select name="sort" onchange="document.getElementById('filterForm').submit()">
+        <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest First</option>
+        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+        <option value="rating" {% if sort == "rating" %}selected{% endif %}>Top Rated</option>
+        <option value="title" {% if sort == "title" %}selected{% endif %}>A — Z</option>
+        </select>
+      </div>
+    </form>
+    <div class="badge-filters">
+      <a href="{% url 'catalog' %}?q={{ query }}&category={{ selected_category }}&availability={{ availability }}&sort={{ sort }}" class="bf bf-all {% if not badge %}active{% endif %}"><i class="fas fa-th"></i> All</a>
+      <a href="{% url 'catalog' %}?badge=featured&sort={{ sort }}" class="bf bf-ft {% if badge == 'featured' %}active{% endif %}">⭐ Featured</a>
+      <a href="{% url 'catalog' %}?badge=bestseller&sort={{ sort }}" class="bf bf-bs {% if badge == 'bestseller' %}active{% endif %}">🔥 Bestsellers</a>
+      <a href="{% url 'catalog' %}?badge=new&sort={{ sort }}" class="bf bf-nw {% if badge == 'new' %}active{% endif %}">🆕 New Arrivals</a>
+      <a href="{% url 'catalog' %}?badge=discount&sort={{ sort }}" class="bf bf-dc {% if badge == 'discount' %}active{% endif %}">🏷️ On Sale</a>
+    </div>
+  </div>
+</div>
+
+<div class="catalog-body">
+  <div class="result-bar">
+    <p><strong style="color:var(--text)">{{ books|length }}</strong> book{{ books|length|pluralize }} found
+      {% if query %} for "<em>{{ query }}</em>"{% endif %}
+    </p>
+  </div>
+  {% if books %}
+  <div class="books-grid">
+    {% for book in books %}{% include 'library/partials/book_card.html' %}{% endfor %}
+  </div>
+  {% else %}
+  <div class="no-res">
+    <i class="fas fa-search"></i>
+    <h3 style="font-size:1.3rem;margin-bottom:10px">No books found</h3>
+    <p>Try adjusting your search or filters.</p>
+    <a href="{% url 'catalog' %}" class="btn btn-red" style="margin-top:20px">Clear Filters</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

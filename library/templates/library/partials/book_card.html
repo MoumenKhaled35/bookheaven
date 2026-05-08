@@ -1,0 +1,37 @@
+<a href="{% url 'book_detail' book.pk %}" style="display:block;color:inherit;">
+<div class="book-card">
+  {% if book.discount_percent > 0 %}<div class="disc-tag">-{{ book.discount_percent }}%</div>{% endif %}
+  <div class="flag-row">
+    {% if book.featured %}<span class="flag flag-ft">⭐ Featured</span>{% endif %}
+    {% if book.bestseller %}<span class="flag flag-bs">🔥 Best</span>{% endif %}
+    {% if book.new_arrival %}<span class="flag flag-nw">🆕 New</span>{% endif %}
+  </div>
+  <div class="book-cover">
+    {% if book.cover %}<img src="{{ book.cover }}" alt="{{ book.title }}" loading="lazy">
+    {% else %}<i class="fas fa-book" style="color:#4f46e5;opacity:.5"></i>{% endif %}
+  </div>
+  <div class="book-info">
+    <div class="bk-title">{{ book.title }}</div>
+    <div class="bk-author">{{ book.author }}</div>
+    {% if book.rating > 0 %}<div class="stars" style="margin-bottom:8px">
+      {% with r=book.rating|floatformat:0|add:"0" %}
+      {% for i in "12345" %}{% if forloop.counter <= book.rating|floatformat:0 %}★{% else %}☆{% endif %}{% endfor %}
+      {% endwith %}
+      <span style="color:var(--muted);font-size:.72rem;margin-left:3px">{{ book.rating }}</span>
+    </div>{% endif %}
+    <div class="price-row">
+      {% if book.discount_percent > 0 %}
+        <span class="price-old">${{ book.price }}</span>
+        <span class="price-new">${{ book.discounted_price }}</span>
+      {% else %}
+        <span class="price-new">${{ book.price }}</span>
+      {% endif %}
+    </div>
+    {% if book.is_available %}
+      <span class="avail-badge av-yes"><i class="fas fa-check-circle"></i> Available</span>
+    {% else %}
+      <span class="avail-badge av-no"><i class="fas fa-times-circle"></i> Unavailable</span>
+    {% endif %}
+  </div>
+</div>
+</a>

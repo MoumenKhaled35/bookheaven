@@ -1,0 +1,45 @@
+{% extends 'library/base.html' %}
+{% block title %}Register — Digital Book Haven{% endblock %}
+{% block extra_css %}
+<style>
+.auth-page{min-height:85vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;
+  background:radial-gradient(ellipse at center,rgba(79,70,229,.1) 0%,transparent 70%);}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px;width:100%;max-width:480px;}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.auth-logo i{font-size:2.5rem;color:var(--accent);}
+.auth-box h2{text-align:center;font-size:1.7rem;font-weight:800;margin-bottom:6px;}
+.auth-sub{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+.auth-foot{text-align:center;margin-top:22px;color:var(--muted);font-size:.88rem;}
+.auth-foot a{color:var(--blue);font-weight:600;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo"><i class="fas fa-book-open"></i></div>
+    <h2>Create Account</h2>
+    <p class="auth-sub">Join Digital Book Haven — it's free!</p>
+    <form method="post">{% csrf_token %}
+      <div class="grid2">
+        <div class="form-group"><label>First Name</label><input type="text" name="first_name" value="{{ data.first_name|default:'' }}" placeholder="First name"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" name="last_name" value="{{ data.last_name|default:'' }}" placeholder="Last name"></div>
+      </div>
+      <div class="form-group"><label>Username *</label>
+        <input type="text" name="username" value="{{ data.username|default:'' }}" placeholder="Choose a username" required>
+        {% if errors.username %}<div class="err">{{ errors.username }}</div>{% endif %}</div>
+      <div class="form-group"><label>Email *</label>
+        <input type="email" name="email" value="{{ data.email|default:'' }}" placeholder="your@email.com" required>
+        {% if errors.email %}<div class="err">{{ errors.email }}</div>{% endif %}</div>
+      <div class="form-group"><label>Password * (min 8 chars)</label>
+        <input type="password" name="password" placeholder="Create a strong password" required>
+        {% if errors.password %}<div class="err">{{ errors.password }}</div>{% endif %}</div>
+      <div class="form-group"><label>Confirm Password *</label>
+        <input type="password" name="confirm_password" placeholder="Repeat your password" required>
+        {% if errors.confirm_password %}<div class="err">{{ errors.confirm_password }}</div>{% endif %}</div>
+      <button type="submit" class="btn btn-red" style="width:100%;justify-content:center"><i class="fas fa-user-plus"></i> Create Account</button>
+    </form>
+    <div class="auth-foot">Already have an account? <a href="{% url 'login' %}">Sign In</a></div>
+  </div>
+</div>
+{% endblock %}

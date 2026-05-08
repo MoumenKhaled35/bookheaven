@@ -1,0 +1,89 @@
+{% extends 'library/base.html' %}
+{% block title %}My Books — Digital Book Haven{% endblock %}
+{% block extra_css %}
+<style>
+.page-hero{background:linear-gradient(135deg,var(--bg2),#0a0a20);padding:48px 24px;border-bottom:1px solid var(--border);text-align:center;}
+.page-hero h1{font-size:2rem;font-weight:800;}
+.page-body{max-width:1000px;margin:40px auto;padding:0 24px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:36px;}
+.stat-pill{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;}
+.stat-pill .sn{font-size:1.8rem;font-weight:800;display:block;}
+.stat-pill .sl{color:var(--muted);font-size:.78rem;margin-top:3px;}
+.rec-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;display:flex;align-items:center;gap:18px;transition:.2s;}
+.rec-card:hover{border-color:var(--blue);}
+.rec-cover{width:55px;height:75px;background:linear-gradient(135deg,#1a1a3a,#07071a);border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;}
+.rec-cover img{width:100%;height:100%;object-fit:cover;}
+.rec-info{flex:1;}
+.rec-info h3{font-size:.98rem;font-weight:700;margin-bottom:3px;}
+.rec-info p{color:var(--muted);font-size:.82rem;}
+.sb{padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:700;color:#fff;}
+.sb.borrowed{background:var(--blue);}
+.sb.returned{background:var(--green);}
+.sb.overdue{background:var(--accent);}
+.empty{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty i{font-size:4rem;display:block;margin-bottom:20px;opacity:.3;}
+@media(max-width:600px){.stats-row{grid-template-columns:1fr 1fr;}.rec-card{flex-direction:column;text-align:center;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <h1><i class="fas fa-bookmark" style="color:var(--accent)"></i> My Borrowed Books</h1>
+  <p style="color:var(--muted);margin-top:8px">Track all your borrowed, returned, and overdue books</p>
+</div>
+<div class="page-body">
+  {% with borrowed=records|length %}
+  <div class="stats-row">
+    <div class="stat-pill"><span class="sn" style="color:var(--blue)">{{ records|length }}</span><span class="sl">Total Records</span></div>
+    <div class="stat-pill"><span class="sn" style="color:var(--blue)">{% for r in records %}{% if r.status == 'borrowed' %}1{% endif %}{% endfor %}</span><span class="sl">Active Borrows</span></div>
+    <div class="stat-pill"><span class="sn" style="color:var(--green)">{% for r in records %}{% if r.status == 'returned' %}1{% endif %}{% endfor %}</span><span class="sl">Returned</span></div>
+    <div class="stat-pill"><span class="sn" style="color:var(--accent)">{% for r in records %}{% if r.status == 'overdue' %}1{% endif %}{% endfor %}</span><span class="sl">Overdue</span></div>
+  </div>
+  {% endwith %}
+
+  {% if records %}
+  {% for record in records %}
+  <div class="rec-card" id="rc-{{ record.pk }}">
+    <div class="rec-cover">
+      {% if record.book.cover %}<img src="{{ record.book.cover }}" alt="">{% else %}<i class="fas fa-book"></i>{% endif %}
+    </div>
+    <div class="rec-info">
+      <h3>{{ record.book.title }}</h3>
+      <p>{{ record.book.author }} &nbsp;·&nbsp; Borrowed: {{ record.borrow_date|date:"M d, Y" }} &nbsp;·&nbsp; Due: {{ record.due_date|date:"M d, Y" }}
+        {% if record.return_date %}&nbsp;·&nbsp; Returned: {{ record.return_date|date:"M d, Y" }}{% endif %}
+      </p>
+      <p style="margin-top:4px">Price paid: <strong style="color:var(--green)">${{ record.price_paid }}</strong></p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <span class="sb {{ record.status }}">{{ record.get_status_display }}</span>
+      {% if record.status != 'returned' %}
+      <button class="btn btn-outline btn-xs" onclick="doReturn({{ record.pk }})"><i class="fas fa-undo"></i> Return</button>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty">
+    <i class="fas fa-book-open"></i>
+    <h3 style="font-size:1.3rem;margin-bottom:10px">No books borrowed yet</h3>
+    <p>Head to the catalog and borrow your first book!</p>
+    <a href="{% url 'catalog' %}" class="btn btn-red" style="margin-top:22px"><i class="fas fa-th-large"></i> Browse Catalog</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function doReturn(id){
+  if(!confirm('Return this book?')) return;
+  fetch(`/return/${id}/`,{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}'}})
+  .then(r=>r.json()).then(d=>{
+    if(d.success){
+      showToast(d.message);
+      const c=document.getElementById('rc-'+id);
+      c.querySelector('.sb').className='sb returned'; c.querySelector('.sb').textContent='Returned';
+      const btn=c.querySelector('button'); if(btn) btn.remove();
+    }else showToast(d.message,true);
+  });
+}
+</script>
+{% endblock %}

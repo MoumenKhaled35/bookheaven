@@ -1,0 +1,113 @@
+{% extends 'library/base.html' %}
+{% block title %}{{ book.title }} — Digital Book Haven{% endblock %}
+{% block extra_css %}
+<style>
+.detail-wrap{max-width:1100px;margin:50px auto;padding:0 24px;}
+.back{color:var(--muted);font-size:.88rem;margin-bottom:28px;display:inline-flex;align-items:center;gap:6px;}
+.back:hover{color:var(--accent);}
+.detail-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:300px 1fr;}
+.det-cover{position:relative;display:flex;align-items:center;justify-content:center;font-size:6rem;
+  background:linear-gradient(135deg,#1a1a3a,#07071a);min-height:420px;}
+.det-cover img{width:100%;height:100%;object-fit:cover;}
+.det-info{padding:40px;}
+.det-info h1{font-size:1.9rem;font-weight:800;line-height:1.2;margin-bottom:8px;}
+.det-author{color:var(--accent);font-size:1rem;margin-bottom:20px;font-weight:600;}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:22px 0;}
+.meta-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.meta-item .ml{color:var(--muted);font-size:.72rem;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;}
+.meta-item .mv{font-size:.9rem;font-weight:600;}
+.desc{color:var(--muted);line-height:1.75;font-size:.92rem;margin:18px 0;}
+.price-big{display:flex;align-items:baseline;gap:12px;margin:18px 0;}
+.pnew{font-size:2rem;font-weight:900;color:var(--accent);}
+.pold{font-size:1.1rem;color:var(--muted);text-decoration:line-through;}
+.disc-pill{background:var(--accent);color:#fff;padding:4px 14px;border-radius:20px;font-size:.8rem;font-weight:700;}
+.action-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.badges-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.related-wrap{margin-top:60px;}
+@media(max-width:700px){.detail-card{grid-template-columns:1fr;}.det-cover{min-height:250px;}.meta-grid{grid-template-columns:1fr 1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="detail-wrap">
+  <a href="{% url 'catalog' %}" class="back"><i class="fas fa-arrow-left"></i> Back to Catalog</a>
+  <div class="detail-card">
+    <div class="det-cover">
+      {% if book.cover %}<img src="{{ book.cover }}" alt="{{ book.title }}">
+      {% else %}<i class="fas fa-book" style="color:#4f46e5;opacity:.4"></i>{% endif %}
+      {% if book.discount_percent > 0 %}<div class="disc-tag">-{{ book.discount_percent }}%</div>{% endif %}
+    </div>
+    <div class="det-info">
+      <div class="badges-row">
+        {% if book.featured %}<span class="flag flag-ft">⭐ Featured</span>{% endif %}
+        {% if book.bestseller %}<span class="flag flag-bs">🔥 Bestseller</span>{% endif %}
+        {% if book.new_arrival %}<span class="flag flag-nw">🆕 New Arrival</span>{% endif %}
+      </div>
+      <h1>{{ book.title }}</h1>
+      <div class="det-author">by {{ book.author }}</div>
+      {% if book.rating > 0 %}
+      <div class="stars" style="font-size:.95rem;margin-bottom:12px">
+        {% for i in "12345" %}{% if forloop.counter <= book.rating|floatformat:0 %}★{% else %}☆{% endif %}{% endfor %}
+        <span style="color:var(--muted);font-size:.82rem;margin-left:6px">{{ book.rating }} / 5.0</span>
+      </div>
+      {% endif %}
+      <div class="meta-grid">
+        <div class="meta-item"><span class="ml">Category</span><span class="mv">{{ book.category.name|default:"N/A" }}</span></div>
+        <div class="meta-item"><span class="ml">Available</span><span class="mv" style="color:{% if book.is_available %}var(--green){% else %}var(--accent){% endif %}">{{ book.available_copies }} / {{ book.total_copies }}</span></div>
+        <div class="meta-item"><span class="ml">Language</span><span class="mv">{{ book.get_language_display }}</span></div>
+        {% if book.publisher %}<div class="meta-item"><span class="ml">Publisher</span><span class="mv">{{ book.publisher }}</span></div>{% endif %}
+        {% if book.published_year %}<div class="meta-item"><span class="ml">Year</span><span class="mv">{{ book.published_year }}</span></div>{% endif %}
+        {% if book.pages %}<div class="meta-item"><span class="ml">Pages</span><span class="mv">{{ book.pages }}</span></div>{% endif %}
+        {% if book.isbn %}<div class="meta-item"><span class="ml">ISBN</span><span class="mv" style="font-size:.8rem">{{ book.isbn }}</span></div>{% endif %}
+      </div>
+      <p class="desc">{{ book.description }}</p>
+      <div class="price-big">
+        {% if book.discount_percent > 0 %}
+          <span class="pold">${{ book.price }}</span>
+          <span class="pnew">${{ book.discounted_price }}</span>
+          <span class="disc-pill">Save {{ book.discount_percent }}%</span>
+        {% else %}
+          <span class="pnew">${{ book.price }}</span>
+        {% endif %}
+      </div>
+      <div class="action-row">
+        {% if not user.is_authenticated %}
+          <a href="{% url 'login' %}?next={% url 'book_detail' book.pk %}" class="btn btn-red"><i class="fas fa-sign-in-alt"></i> Sign In to Borrow</a>
+        {% elif already_borrowed %}
+          <button class="btn" style="background:var(--card2);color:var(--muted);cursor:not-allowed;" disabled><i class="fas fa-check"></i> Already Borrowed</button>
+        {% elif not book.is_available %}
+          <button class="btn" style="background:var(--card2);color:var(--muted);cursor:not-allowed;" disabled><i class="fas fa-times"></i> Not Available</button>
+        {% elif not can_borrow %}
+          <button class="btn" style="background:var(--card2);color:var(--muted);cursor:not-allowed;" disabled><i class="fas fa-ban"></i> Limit Reached (max 3)</button>
+        {% else %}
+          <button class="btn btn-red" id="borrowBtn" onclick="doBorrow({{ book.pk }})"><i class="fas fa-book-reader"></i> Borrow Book</button>
+        {% endif %}
+        <a href="{% url 'catalog' %}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="related-wrap">
+    <div class="section-head"><h2>Related Books</h2><p>More from {{ book.category.name }}</p><div class="line"></div></div>
+    <div class="books-grid">
+      {% for b in related %}
+      {% with book=b %}{% include 'library/partials/book_card.html' %}{% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function doBorrow(id){
+  const btn=document.getElementById('borrowBtn');
+  btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Borrowing...';
+  fetch(`/book/${id}/borrow/`,{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}','Content-Type':'application/json'}})
+  .then(r=>r.json()).then(d=>{
+    if(d.success){showToast(d.message);btn.outerHTML='<button class="btn" style="background:var(--card2);color:var(--muted);cursor:not-allowed;" disabled><i class="fas fa-check"></i> Already Borrowed</button>';}
+    else{showToast(d.message,true);btn.disabled=false;btn.innerHTML='<i class="fas fa-book-reader"></i> Borrow Book';}
+  }).catch(()=>{showToast('Network error',true);btn.disabled=false;btn.innerHTML='<i class="fas fa-book-reader"></i> Borrow Book';});
+}
+</script>
+{% endblock %}
